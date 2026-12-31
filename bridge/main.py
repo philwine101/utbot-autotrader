@@ -10,9 +10,12 @@ from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
-TOKEN = os.environ.get("UTBOT_BRIDGE_TOKEN", "")
-if len(TOKEN) < 32:
-    raise RuntimeError("Set UTBOT_BRIDGE_TOKEN to a random secret of at least 32 characters")
+INGEST_TOKEN = os.environ.get("UTBOT_INGEST_TOKEN", "")
+READ_TOKEN = os.environ.get("UTBOT_READ_TOKEN", "")
+if len(INGEST_TOKEN) < 32 or len(READ_TOKEN) < 32:
+    raise RuntimeError("Set UTBOT_INGEST_TOKEN and UTBOT_READ_TOKEN to separate random secrets of at least 32 characters")
+if hmac.compare_digest(INGEST_TOKEN, READ_TOKEN):
+    raise RuntimeError("Use different tokens for event ingestion and dashboard reads")
 DB_PATH = Path(os.environ.get("UTBOT_DB_PATH", "./events.sqlite3"))
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 bearer = HTTPBearer(auto_error=False)
@@ -48,12 +51,17 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="UT Bot demo event bridge", docs_url=None, redoc_url=None, lifespan=lifespan)
 
 
-def require_token(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> None:
-    if credentials is None or credentials.scheme.lower() != "bearer" or not hmac.compare_digest(credentials.credentials, TOKEN):
+def require_ingest_token(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> None:
+    if credentials is None or credentials.scheme.lower() != "bearer" or not hmac.compare_digest(credentials.credentials, INGEST_TOKEN):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid bearer token")
 
 
-@app.get("/v1/status", dependencies=[Depends(require_token)])
+def require_read_token(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> None:
+    if credentials is None or credentials.scheme.lower() != "bearer" or not hmac.compare_digest(credentials.credentials, READ_TOKEN):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid bearer token")
+
+
+@app.get("/v1/status", dependencies=[Depends(require_read_token)])
 def get_status():
     with sqlite3.connect(DB_PATH) as db:
         db.row_factory = sqlite3.Row
@@ -63,7 +71,7 @@ def get_status():
     return {"events": [dict(row) for row in rows]}
 
 
-@app.post("/v1/events", status_code=status.HTTP_202_ACCEPTED, dependencies=[Depends(require_token)])
+@app.post("/v1/events", status_code=status.HTTP_202_ACCEPTED, dependencies=[Depends(require_ingest_token)])
 def post_event(event: IncomingEvent):
     created_at = datetime.now(timezone.utc).isoformat()
     with sqlite3.connect(DB_PATH) as db:

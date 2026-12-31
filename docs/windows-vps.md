@@ -17,12 +17,13 @@ Install a current Python 3 release on the VPS. In PowerShell, from the repositor
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-$env:UTBOT_BRIDGE_TOKEN = [guid]::NewGuid().ToString() + [guid]::NewGuid().ToString()
+$env:UTBOT_INGEST_TOKEN = [guid]::NewGuid().ToString() + [guid]::NewGuid().ToString()
+$env:UTBOT_READ_TOKEN = [guid]::NewGuid().ToString() + [guid]::NewGuid().ToString()
 $env:UTBOT_DB_PATH = "$PWD\events.sqlite3"
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Keep the token somewhere private. Use the same token in MT5 and the Android app; do not put it in this repository or a screenshot. The API listens only on loopback and has no trading/order endpoint.
+Keep both tokens private and distinct. Enter the **ingest** token only in MT5 EA inputs and the **read** token only in the Android app; do not put either in this repository or a screenshot. The API listens only on loopback and has no trading/order endpoint.
 
 ## 3. Put TLS in front
 
@@ -32,14 +33,14 @@ Give the VPS a DNS hostname and configure a maintained reverse proxy such as Cad
 
 1. In MT5, open **Tools → Options → Expert Advisors** and add the exact `https://your-host.example` origin to **Allow WebRequest for listed URL**. Never whitelist an HTTP URL.
 2. Open MetaEditor, open `mt5/UTBotAutoTrader.mq5`, and compile it. Inspect compiler messages; this repository does not claim that compilation or live execution has been tested.
-3. Attach the EA to the broker's GBP/USD M15 chart. Enter the HTTPS bridge URL and secret token in EA inputs. Check `InpSymbol` matches the chart's exact symbol.
+3. Attach the EA to the broker's GBP/USD M15 chart. Enter the HTTPS bridge URL and **ingest** token in EA inputs. Check `InpSymbol` matches the chart's exact symbol.
 4. Confirm defaults: key 3, ATR 10, stop 1.5×ATR, risk 0.5% equity, target 2R. The EA stops if the account is not demo, symbol/timeframe differs, broker stop distance is too large, or volume at/below minimum cannot stay within the risk cap.
 5. Keep AutoTrading disabled initially. Check Experts and Journal tabs and the Android dashboard for truthful bridge events.
 
 ## 5. Android dashboard and demo checklist
 
 1. On GitHub, open **Actions → Android debug APK**, download the `utbot-autotrader-debug-apk` artifact, and install it on the phone (Android may ask you to allow this one APK source).
-2. Enter the bridge's valid HTTPS URL and the private token, then tap **Refresh from MT5**. The app does not save the token and cannot place orders.
+2. Enter the bridge's valid HTTPS URL and the **read** token, then tap **Refresh from MT5**. The app does not save the token and cannot place orders.
 3. Verify the dashboard shows the EA's demo-guard event and that signals/history match MT5. Empty history means no events have been received; it does not mean trades occurred.
 4. Before enabling AutoTrading, use MT5 Strategy Tester on demo data and inspect order sizing, stop/target placement, symbol properties, and rejected orders. Then monitor demo behavior manually. Do not change to a live account.
 

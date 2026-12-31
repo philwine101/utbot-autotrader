@@ -15,11 +15,11 @@ An Android dashboard and MT5 Expert Advisor starter for **Exness MT5 demo accoun
 ## Quick path
 
 1. Follow [Windows VPS setup](docs/windows-vps.md); keep the Exness account set to **Demo**.
-2. Configure the bridge bearer token as an environment secret and serve it through HTTPS.
-3. Compile the EA in MetaEditor, configure its HTTPS URL/token and attach to GBPUSD M15.
-4. Install the APK artifact from GitHub Actions, set the same HTTPS URL/token in Settings, and compare reported events with MT5.
+2. Configure separate read and ingest bearer tokens for the bridge and serve it through HTTPS.
+3. Compile the EA in MetaEditor, configure its HTTPS URL/ingest token and attach to GBPUSD M15.
+4. Install the APK artifact from GitHub Actions, set the HTTPS URL/read token in Settings, and compare reported events with MT5.
 
-Settings have no baked-in credentials or endpoint. Never commit tokens. Use a long random token and TLS. The bridge stores a small rolling event history in SQLite; it does not provide trading commands.
+Settings have no baked-in credentials or endpoint. Never commit tokens. Use separate long random tokens and TLS. The bridge stores a small rolling event history in SQLite; it does not provide trading commands.
 
 ## Strategy defaults
 
