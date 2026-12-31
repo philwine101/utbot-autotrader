@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -18,6 +19,7 @@ if hmac.compare_digest(INGEST_TOKEN, READ_TOKEN):
     raise RuntimeError("Use different tokens for event ingestion and dashboard reads")
 DB_PATH = Path(os.environ.get("UTBOT_DB_PATH", "./events.sqlite3"))
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+WEB_ORIGIN = os.environ.get("UTBOT_WEB_ORIGIN", "").rstrip("/")
 bearer = HTTPBearer(auto_error=False)
 
 
@@ -49,6 +51,13 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="UT Bot demo event bridge", docs_url=None, redoc_url=None, lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[WEB_ORIGIN] if WEB_ORIGIN else [],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 
 def require_ingest_token(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> None:

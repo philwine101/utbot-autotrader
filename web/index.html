@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101611">
+  <meta name="description" content="Read-only UT Bot AutoTrader MT5 demo dashboard">
+  <title>UT Bot AutoTrader</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="UT Bot AutoTrader home"><span class="brand-icon">UT</span><span>UT Bot <b>AutoTrader</b></span></a>
+      <div class="demo-tag"><span></span> DEMO MONITOR</div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <p class="eyebrow">EXNESS MT5 · READ-ONLY DASHBOARD</p>
+        <h1>Trading, clearly.</h1>
+        <p class="subhead">Live reports from your MT5 terminal. This website cannot place or manage orders.</p>
+      </div>
+      <div class="market-pill"><span class="market-dot"></span><span><b>GBP/USD</b><small>M15 · UT Bot</small></span></div>
+    </section>
+
+    <section class="connect panel" aria-labelledby="connect-title">
+      <div class="section-heading"><div><p class="eyebrow">CONNECTION</p><h2 id="connect-title">Connect your bridge</h2></div><span id="connection-state" class="state">Not connected</span></div>
+      <form id="connect-form">
+        <label>Bridge HTTPS URL<input id="bridge-url" type="url" inputmode="url" placeholder="https://your-host.example" required autocomplete="url"></label>
+        <label>Dashboard read token<input id="read-token" type="password" placeholder="Paste your private read token" required autocomplete="off"></label>
+        <button id="refresh-button" type="submit"><span aria-hidden="true">↻</span> Refresh data</button>
+      </form>
+      <p class="security-note"><span aria-hidden="true">◆</span> Token stays in this tab only; it is never saved in browser storage. Use HTTPS.</p>
+      <p id="error-message" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="metric-grid" aria-label="Trading analytics">
+      <article class="metric panel"><span class="metric-label">LATEST SIGNAL</span><strong id="latest-signal" class="metric-value">—</strong><small id="latest-signal-time">Waiting for MT5 data</small></article>
+      <article class="metric panel"><span class="metric-label">SIGNALS REPORTED</span><strong id="signal-count" class="metric-value">—</strong><small id="signal-breakdown">BUY — / SELL —</small></article>
+      <article class="metric panel"><span class="metric-label">CLOSED DEALS</span><strong id="closed-count" class="metric-value">—</strong><small>Reported by MT5 EA</small></article>
+      <article class="metric panel"><span class="metric-label">REPORTED REALIZED P/L</span><strong id="realized-pnl" class="metric-value">—</strong><small>Based on loaded close events only</small></article>
+    </section>
+
+    <section class="safety panel">
+      <div class="safety-icon">i</div>
+      <div><h2>Demo account safety</h2><p id="demo-status">No EA account status received. No account status is assumed.</p></div>
+      <span class="risk-chip">0.5% RISK · 2R TARGET</span>
+    </section>
+
+    <section class="history panel">
+      <div class="section-heading"><div><p class="eyebrow">ACTIVITY FEED</p><h2>Signals &amp; trade history</h2></div><span id="event-total" class="event-total">0 events</span></div>
+      <div class="table-wrap"><table><thead><tr><th>EVENT</th><th>TIME</th><th>DETAILS</th><th>PRICE</th><th>P/L</th></tr></thead><tbody id="events-body"><tr><td class="empty" colspan="5">Connect to your bridge to see actual MT5 events.</td></tr></tbody></table></div>
+      <p class="footnote">History and P/L reflect events received by this bridge; missed reports are not estimated. No example or simulated trades are shown.</p>
+    </section>
+
+    <footer><span>UT Bot AutoTrader <span class="muted">· demo-only starter</span></span><span>Signals are not financial advice. Keep testing on demo.</span></footer>
+  </main>
+</body>
+</html>
