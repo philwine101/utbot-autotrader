@@ -25,12 +25,13 @@ function renderEvents(events) {
     body.append(row);
     return;
   }
+  const badgeStyles = { signal_buy: 'buy', signal_sell: 'sell', order_open: 'order_open', order_close: 'order_close', blocked: 'blocked' };
   for (const event of events) {
     const row = document.createElement('tr');
     const kind = String(event.event_type || 'unknown');
     const cells = [document.createElement('td'), document.createElement('td'), document.createElement('td'), document.createElement('td'), document.createElement('td')];
     const badge = document.createElement('span');
-    badge.className = `badge ${kind.replaceAll('_', '-')}`;
+    badge.className = `badge ${badgeStyles[kind] || ''}`;
     badge.textContent = kind.replaceAll('_', ' ').toUpperCase();
     cells[0].append(badge);
     cells[1].textContent = timeText(event.created_at);
